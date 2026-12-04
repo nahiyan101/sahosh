@@ -61,6 +61,8 @@ body{
 }
 .exit:active{transform:translate(3px,3px);box-shadow:none}
 .exit svg{width:15px;height:15px}
+.langs,.exit{flex-shrink:0}
+@media(max-width:420px){.mark span{display:none}.bar-in{gap:10px;padding:10px 14px}.exit{padding:8px 13px}}
 
 /* ---------- prototype strip ---------- */
 .proto{
@@ -71,6 +73,7 @@ body{
 /* ---------- layout ---------- */
 .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
 .shell{display:grid;grid-template-columns:216px 1fr;gap:44px;padding:36px 0 90px}
+.shell>*{min-width:0}
 @media(max-width:920px){.shell{grid-template-columns:1fr;gap:0;padding-top:24px}}
 
 /* ---------- rail ---------- */
@@ -275,7 +278,7 @@ label{display:block;font-size:14.5px;font-weight:700;margin-bottom:9px}
 .redact{background:var(--ink);color:var(--ink);border-radius:3px;padding:0 4px;user-select:none}
 
 /* ---------- draft ---------- */
-.draft{background:var(--paper-2);border:var(--bd);border-radius:18px;box-shadow:var(--sh);padding:26px;font-size:16px;font-weight:500;line-height:1.85;white-space:pre-wrap}
+.draft{background:var(--paper-2);border:var(--bd);border-radius:18px;box-shadow:var(--sh);padding:26px;font-size:16px;font-weight:500;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
 .copied{font-size:14px;font-weight:700;color:var(--pine);opacity:0;transition:.2s}
 .copied.show{opacity:1}
 
@@ -314,8 +317,8 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
 <body data-lang="en">
 
 <div class="proto">
-  <span data-en>⚑ <b>Prototype</b> — every post, comment and person shown here is invented. No real survivor's material is used.</span>
-  <span data-bn>⚑ <b>প্রোটোটাইপ</b> — এখানে দেখানো প্রতিটি পোস্ট, মন্তব্য ও ব্যক্তি কাল্পনিক। কোনো প্রকৃত ভুক্তভোগীর তথ্য ব্যবহার করা হয়নি।</span>
+  <span data-en>⚑ <b>Demo examples</b> use invented posts, comments and people. No real survivor's material is used.</span>
+  <span data-bn>⚑ <b>ডেমো উদাহরণের</b> প্রতিটি পোস্ট, মন্তব্য ও ব্যক্তি কাল্পনিক। কোনো প্রকৃত ভুক্তভোগীর তথ্য ব্যবহার করা হয়নি।</span>
 </div>
 
 <header class="bar">
@@ -643,8 +646,8 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
   </section>
 
   <footer class="ft">
-    <p data-en><b>Sahosh</b> is a student prototype built for the AI &amp; TGBV Hackathon 2026 (Share-Net Bangladesh) by Team Voices Beyond the Frame. Every demo scenario, post, comment and person is invented. No real survivor's images, posts or messages were used at any stage. In demo mode, classification is simulated in your browser. In live mode, your text is analysed by an AI service and is not stored by us. This is not legal advice and not a substitute for the police, a lawyer or a counsellor.</p>
-    <p data-bn><b>সাহস</b> একটি শিক্ষার্থী প্রোটোটাইপ, এআই ও টিজিবিভি হ্যাকাথন ২০২৬ (শেয়ার-নেট বাংলাদেশ)-এর জন্য টিম ভয়েসেস বিয়ন্ড দ্য ফ্রেম কর্তৃক নির্মিত। এই প্রদর্শনের প্রতিটি পরিস্থিতি, পোস্ট, মন্তব্য ও ব্যক্তি কাল্পনিক। কোনো প্রকৃত ভুক্তভোগীর ছবি, পোস্ট বা বার্তা ব্যবহার করা হয়নি। ডেমো মোডে বিশ্লেষণ আপনার ব্রাউজারেই হয়; লাইভ মোডে আপনার লেখা একটি এআই সেবা বিশ্লেষণ করে, আমরা তা সংরক্ষণ করি না। এটি আইনি পরামর্শ নয় এবং পুলিশ, আইনজীবী বা কাউন্সেলরের বিকল্প নয়।</p>
+    <p data-en><b>Sahosh</b> is a student project built for the AI &amp; TGBV Hackathon 2026 (Share-Net Bangladesh) by Team Voices Beyond the Frame. Every demo scenario, post, comment and person is invented. No real survivor's images, posts or messages were used at any stage. In demo mode, classification is simulated in your browser. In live mode, your text is analysed by an AI service and is not stored by us. This is not legal advice and not a substitute for the police, a lawyer or a counsellor.</p>
+    <p data-bn><b>সাহস</b> একটি শিক্ষার্থী প্রকল্প, এআই ও টিজিবিভি হ্যাকাথন ২০২৬ (শেয়ার-নেট বাংলাদেশ)-এর জন্য টিম ভয়েসেস বিয়ন্ড দ্য ফ্রেম কর্তৃক নির্মিত। এই প্রদর্শনের প্রতিটি পরিস্থিতি, পোস্ট, মন্তব্য ও ব্যক্তি কাল্পনিক। কোনো প্রকৃত ভুক্তভোগীর ছবি, পোস্ট বা বার্তা ব্যবহার করা হয়নি। ডেমো মোডে বিশ্লেষণ আপনার ব্রাউজারেই হয়; লাইভ মোডে আপনার লেখা একটি এআই সেবা বিশ্লেষণ করে, আমরা তা সংরক্ষণ করি না। এটি আইনি পরামর্শ নয় এবং পুলিশ, আইনজীবী বা কাউন্সেলরের বিকল্প নয়।</p>
   </footer>
 
   </main>
