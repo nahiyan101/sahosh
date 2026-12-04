@@ -3,7 +3,9 @@
 A private, Bangla-first web tool that helps young people recognise, document
 and respond to technology-facilitated gender-based violence.
 
-**[▶ Open the live prototype](https://nahiyan101.github.io/sahosh/)**
+**[▶ Open the Sahosh web app](https://nahiyan101.github.io/sahosh/)**
+
+The first hackathon prototype is kept at [/prototype](https://nahiyan101.github.io/sahosh/prototype/) (`prototype/index.html`).
 
 Built by **Team Voices Beyond the Frame** for the **AI & TGBV Hackathon 2026**,
 organised by Share-Net Bangladesh.
@@ -42,16 +44,76 @@ in the report. A quick-exit button (or the Esc key) clears the page instantly.
 Sahosh never reports, replies or files anything on her behalf — she decides
 everything.
 
-## Prototype notice
+## Two modes
 
-Every scenario, post, comment and person in this demonstration is invented.
-No real survivor's images, posts or messages were used at any stage.
-Classification is simulated locally in the browser. This is not legal advice
-and not a substitute for the police, a lawyer or a counsellor.
+- **Demo mode**: the GitHub Pages link above. Everything runs in the browser with
+  invented data. No AI call is made.
+- **Live mode**: when the site is deployed with the `/api` backend and an API key,
+  Sahosh uses a hosted AI model. The page shows which mode it is in on step 1.
 
-## Built with
+Every demo scenario, post, comment and person is invented. No real survivor's
+images, posts or messages were used at any stage. This is not legal advice and
+not a substitute for the police, a lawyer or a counsellor.
 
-A single self-contained HTML file. No build step, no dependencies, no tracking.
+## How the AI is used
+
+We do not train a model. A small stateless backend calls a hosted model
+(Claude, `claude-haiku-5-5` by default) and the model only:
+
+- picks the type of abuse from a fixed list, flags crisis, and writes a one-line summary (`POST /api/classify`)
+- labels pasted comments into fixed categories, which the browser counts (`POST /api/comments`)
+
+All guidance, legal references, steps, helplines and the complaint letter are
+**fixed content** in `index.html`, reviewed by our team. The model never writes them.
+
+Safety built in: user text is wrapped and treated as data (prompt-injection
+guard), the model's output is validated against fixed lists, crisis language is
+checked by the model, the server and the browser, and if the AI fails the app
+falls back to the fixed content. Nothing is logged or stored.
+
+## Project structure
+
+```
+index.html          the web app (demo + live)
+prototype/          the original application-stage prototype, kept for reference
+api/_lib.js         shared helpers: model call, rate limit, crisis check
+api/classify.js     POST /api/classify
+api/comments.js     POST /api/comments
+server.js           local development server
+test/api.test.js    backend tests (fake model, no key needed)
+.env.example        settings template
+```
+
+## Run locally
+
+Needs Node.js 18 or newer. No packages to install.
+
+```
+cp .env.example .env        # then put your API key in .env
+npm run dev                 # open http://localhost:3000
+npm test                    # runs the backend tests
+```
+
+Without a key the app runs in demo mode.
+
+## Deploy live (Vercel, free tier)
+
+1. Import this GitHub repo on vercel.com. No build settings are needed.
+2. In Project Settings → Environment Variables, add `ANTHROPIC_API_KEY`.
+3. Deploy. The site and the `/api` functions run on the same address.
+4. In the Anthropic Console, **set a monthly spending limit** before sharing the link.
+
+To keep the GitHub Pages address but use the Vercel API, set `SAHOSH_API_BASE`
+at the top of the script in `index.html` to your Vercel address, and set
+`SAHOSH_ALLOWED_ORIGIN=https://nahiyan101.github.io` on Vercel.
+
+**Never put the API key in `index.html` or commit `.env`.**
+
+## Before real users
+
+- The legal text and all fixed content must be checked by our SRHR member and a lawyer.
+- Read the AI provider's data retention terms and state them accurately in the privacy notice.
+- Real-user testing only with consent and an ethics process, through a partner organisation.
 
 ## Rights
 
