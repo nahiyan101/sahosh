@@ -4,6 +4,7 @@
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const MODEL = process.env.SAHOSH_MODEL || 'claude-haiku-5-5';
+const VISION_MODEL = process.env.SAHOSH_VISION_MODEL || MODEL;
 
 // ---- Fixed category lists (must match the front end) ----
 const STORY_CATEGORIES = [
@@ -43,30 +44,32 @@ function send(res, status, obj) {
   res.end(JSON.stringify(obj));
 }
 
-async function readBody(req) {
+async function readBody(req, maxBytes) {
+  const limit = maxBytes || 60000;
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return null; } }
   let raw = '';
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 60000) return null;
+    if (raw.length > limit) return null;
   }
   try { return JSON.parse(raw || '{}'); } catch { return null; }
 }
 
 // Common request guard. Returns the parsed body, or null after replying.
-async function guard(req, res) {
+async function guard(req, res, maxBytes) {
   if (req.method === 'OPTIONS') { send(res, 204, {}); return null; }
   if (req.method !== 'POST') { send(res, 405, { error: 'method_not_allowed' }); return null; }
   if (!process.env.ANTHROPIC_API_KEY) { send(res, 503, { error: 'not_configured' }); return null; }
   if (rateLimited(req)) { send(res, 429, { error: 'rate_limited' }); return null; }
-  const body = await readBody(req);
+  const body = await readBody(req, maxBytes);
   if (!body) { send(res, 400, { error: 'bad_request' }); return null; }
   return body;
 }
 
 // Call the model and return parsed JSON, or throw.
-async function askModel(system, userText, maxTokens) {
+// `content` is a string, or an array of content blocks (text and images).
+async function askModel(system, content, maxTokens, model) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 25000);
   try {
@@ -79,11 +82,11 @@ async function askModel(system, userText, maxTokens) {
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: MODEL,
+        model: model || MODEL,
         max_tokens: maxTokens,
         temperature: 0,
         system,
-        messages: [{ role: 'user', content: userText }]
+        messages: [{ role: 'user', content }]
       })
     });
     if (!r.ok) throw new Error('upstream_' + r.status);
@@ -119,5 +122,5 @@ function crisisCheck(text) {
 }
 
 module.exports = {
-  STORY_CATEGORIES, COMMENT_CATEGORIES, guard, send, askModel, wrapUserText, crisisCheck, extractJson
+  STORY_CATEGORIES, COMMENT_CATEGORIES, VISION_MODEL, guard, send, askModel, wrapUserText, crisisCheck, extractJson
 };
