@@ -311,7 +311,13 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
   body{background:#fff}
   .report{border:0;box-shadow:none;padding:0;background:#fff}
   .shell{grid-template-columns:1fr;padding:0}
+  #s5>.eyebrow,#s5>h2,#s5>.lead,#pdfHelp{display:none!important}
+  .report{margin-top:0!important}
+  .rsec{margin-bottom:13px}.rhead{margin-bottom:14px;padding-bottom:10px}
+  .rtable td{padding:5px 0}.rtable th{padding:5px 0}.rsec li{margin-bottom:2px!important}
+  .rsec,.rtable tr{break-inside:avoid}
 }
+@page{margin:14mm}
 </style>
 </head>
 <body data-lang="en">
@@ -534,8 +540,14 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
     <p class="lead" data-bn>এক পৃষ্ঠা, যা দিয়ে তদন্তকারী কাজ করতে পারেন। প্ল্যাটফর্ম রিপোর্ট, পিসিএসডব্লিউ অভিযোগ বা জিডির সাথে যুক্ত করুন।</p>
 
     <div class="btns mt no-print">
-      <button class="btn" onclick="window.print()"><span data-en>Save as PDF</span><span data-bn>পিডিএফ হিসেবে সংরক্ষণ</span></button>
+      <button class="btn" onclick="savePdf()"><span data-en>Save as PDF</span><span data-bn>পিডিএফ হিসেবে সংরক্ষণ</span></button>
       <button class="btn alt" onclick="go(6)"><span data-en>Next: file a complaint</span><span data-bn>পরবর্তী: অভিযোগ দাখিল</span></button>
+    </div>
+    <p class="hint no-print" data-en>A print screen opens. Choose <b>Save as PDF</b> as the printer (on iPhone: tap Share, then <b>Save to Files</b>).</p>
+    <p class="hint no-print" data-bn>একটি প্রিন্ট স্ক্রিন খুলবে। প্রিন্টার হিসেবে <b>Save as PDF</b> বেছে নিন (আইফোনে: Share চেপে <b>Save to Files</b>)।</p>
+    <div class="block b-butter mt no-print" id="pdfHelp" style="display:none">
+      <p data-en><b>This app's built-in browser can't save PDFs.</b> Tap the menu (⋯ or ⋮) and choose <b>Open in browser</b> (Chrome or Safari), then come back to this step. Nothing you entered is stored, so you may need to fill it in again.</p>
+      <p data-bn><b>এই অ্যাপের ভেতরের ব্রাউজারে পিডিএফ সংরক্ষণ করা যায় না।</b> মেনু (⋯ বা ⋮) চেপে <b>Open in browser</b> (Chrome বা Safari) বেছে নিন, তারপর এই ধাপে ফিরে আসুন। কিছুই সংরক্ষিত হয় না, তাই হয়তো আবার লিখতে হবে।</p>
     </div>
 
     <div class="report mt" id="report">
@@ -1008,6 +1020,14 @@ function buildReport(t){
     li.textContent=x; ul.appendChild(li);
   });
   stampDate();
+}
+// Facebook, Messenger, Instagram and similar in-app browsers usually ignore print.
+function inAppBrowser(){return /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent||'');}
+function savePdf(){
+  if(inAppBrowser()||typeof window.print!=='function'){
+    var h=document.getElementById('pdfHelp'); h.style.display='block'; h.scrollIntoView({behavior:'smooth',block:'center'}); return;
+  }
+  window.print();
 }
 function copyDraft(){
   var t=document.getElementById('draft').textContent;
