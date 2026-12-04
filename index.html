@@ -283,6 +283,17 @@ label{display:block;font-size:14.5px;font-weight:700;margin-bottom:9px}
 .copied{font-size:14px;font-weight:700;color:var(--pine);opacity:0;transition:.2s}
 .copied.show{opacity:1}
 .b-dark .draft{color:var(--ink)}
+.brow.tap{cursor:pointer;border-radius:10px;padding:6px;margin:-6px}
+.brow.tap:hover{background:var(--paper-2)}
+.brow .more{font-size:13px;margin-left:4px}
+.blist{border:2px solid var(--ink);border-radius:12px;background:var(--paper);padding:6px 14px;margin-top:-4px}
+.bitem{font-size:14.5px;padding:8px 0;border-bottom:1.5px solid var(--sand)}
+.bitem:last-child{border-bottom:0}
+mark.ph{background:var(--butter);color:var(--ink);padding:0 3px;border-radius:4px}
+#sendCheck mark.ph{background:var(--paper);border:1.5px solid var(--ink)}
+.sendlist{padding-left:20px;margin:8px 0 0}
+.sendlist li{margin-bottom:6px;font-size:15px}
+.sendlist .phc{white-space:nowrap;font-weight:700}
 details summary{cursor:pointer;font-weight:700;font-size:15px;margin-top:14px}
 .cropwrap{border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#222;touch-action:none}
 .cropwrap canvas{display:block;width:100%;height:auto;cursor:crosshair}
@@ -675,6 +686,18 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
       <button class="btn sm" onclick="copyDraft()"><span data-en>Copy text</span><span data-bn>টেক্সট কপি</span></button>
       <span class="copied" id="copied" data-en>✓ Copied</span><span class="copied" id="copied2" data-bn>✓ কপি হয়েছে</span>
     </div>
+    <div class="block b-butter mt-s" id="sendCheck">
+      <h3 data-en>Before you send it</h3><h3 data-bn>পাঠানোর আগে</h3>
+      <ul class="sendlist">
+        <li data-en>Fill in everything <mark class="ph">[in brackets]</mark>: dates, place, the page's name, your name. (<span class="phc"></span>)</li>
+        <li data-bn><mark class="ph">[বন্ধনীর ভেতরের]</mark> সব কিছু পূরণ করুন: তারিখ, স্থান, পেজের নাম, আপনার নাম। (<span class="phc"></span>)</li>
+        <li data-en>Attach the <b>evidence report PDF</b> you saved in step 5, and your screenshots.</li>
+        <li data-bn>ধাপ ৫-এ সংরক্ষণ করা <b>প্রমাণ রিপোর্টের পিডিএফ</b> এবং আপনার স্ক্রিনশটগুলো সংযুক্ত করুন।</li>
+        <li data-en>Where an account says <mark class="ph">[যুক্ত করুন]</mark>, add its profile link if you can, or delete that line.</li>
+        <li data-bn>যে অ্যাকাউন্টে <mark class="ph">[যুক্ত করুন]</mark> লেখা আছে, পারলে তার প্রোফাইল লিংক দিন, নাহলে লাইনটি মুছে দিন।</li>
+      </ul>
+      <div class="btns mt-s"><button class="btn sm alt" onclick="go(5)"><span data-en>Open my evidence report</span><span data-bn>আমার প্রমাণ রিপোর্ট খুলুন</span></button></div>
+    </div>
     <div class="draft mt-s" id="draft">—</div>
 
     <h2 class="mt-l" data-en>Free help that already exists</h2><h2 class="mt-l" data-bn>বিদ্যমান বিনামূল্যের সহায়তা</h2>
@@ -813,7 +836,7 @@ var DRAFT=`বরাবর,
 
 অতএব, বিষয়টি তদন্তপূর্বক উক্ত পোস্ট অপসারণ ও দায়ী ব্যক্তিদের বিরুদ্ধে আইনানুগ ব্যবস্থা গ্রহণের জন্য বিনীত অনুরোধ জানাচ্ছি।
 
-সংযুক্তি: প্রমাণ সারসংক্ষেপ (১ পৃষ্ঠা), স্ক্রিনশট।
+সংযুক্তি: প্রমাণ সারসংক্ষেপ (পিডিএফ), স্ক্রিনশট।
 
 নিবেদক,
 [নাম]
@@ -996,11 +1019,13 @@ function renderLists(){
   var dr=lk?DRAFT.replace('[লিংক]',lk):DRAFT;
   if(typeof ACCOUNTS!=='undefined'&&ACCOUNTS.length){
     var n=String(Math.min(ACCOUNTS.length,30)).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
-    dr=dr.replace('\n\nএই কার্যক্রম','\n\nমন্তব্যকারীদের মধ্যে '+n+'টি অভিযুক্ত অ্যাকাউন্টের নাম, প্রোফাইল লিংক ও মন্তব্য সংযুক্তি-ক-তে উল্লেখ করা হলো।\n\nএই কার্যক্রম')
-         .replace('সংযুক্তি: প্রমাণ সারসংক্ষেপ (১ পৃষ্ঠা), স্ক্রিনশট।','সংযুক্তি: প্রমাণ সারসংক্ষেপ, স্ক্রিনশট, অভিযুক্ত অ্যাকাউন্টসমূহের তালিকা (সংযুক্তি-ক)।')
+    var top=ACCOUNTS.slice(0,30), withLink=top.filter(function(a){return a.link;}).length;
+    var what=withLink===top.length?'নাম, প্রোফাইল লিংক ও মন্তব্য':(withLink?'নাম ও মন্তব্য, এবং যেগুলোর পাওয়া গেছে সেগুলোর প্রোফাইল লিংক,':'নাম ও মন্তব্য');
+    dr=dr.replace('\n\nএই কার্যক্রম','\n\nমন্তব্যকারীদের মধ্যে '+n+'টি অভিযুক্ত অ্যাকাউন্টের '+what+' সংযুক্তি-ক-তে উল্লেখ করা হলো।\n\nএই কার্যক্রম')
+         .replace('সংযুক্তি: প্রমাণ সারসংক্ষেপ (পিডিএফ), স্ক্রিনশট।','সংযুক্তি: প্রমাণ সারসংক্ষেপ (পিডিএফ), স্ক্রিনশট, অভিযুক্ত অ্যাকাউন্টসমূহের তালিকা (সংযুক্তি-ক)।')
        +accountsAnnexText();
   }
-  document.getElementById('draft').textContent=dr;
+  setDraft(dr);
   document.getElementById('trusted').textContent=TRUSTED[LANG];
 }
 
@@ -1008,6 +1033,7 @@ function renderLists(){
 var cbox=document.getElementById('comments');
 var ROWS=[];        // {name,text,link,fake,label,demo}
 var ACCOUNTS=[];    // grouped and ranked, abusive only
+var ANALYSED=[];    // the rows from the last analysis, with labels
 var SEV={threat:5,dox:4,share:4,body:2,blame:2,support:0,neutral:0};
 // Invented demo accounts. No real people.
 var DEMO_ROWS=[
@@ -1184,6 +1210,7 @@ function finishAnalysis(rows){
     a.items.sort(function(x,y){return SEV[y.label]-SEV[x.label];});
     a.worst=SEV[a.items[0].label]; a.score=a.worst*10+a.items.length; return a;})
    .sort(function(x,y){return y.score-x.score;});
+  ANALYSED=rows;
   renderRows(); showAnalysis(); renderAccounts();
 }
 function showAnalysis(){
@@ -1215,19 +1242,34 @@ function accountsAnnexText(){
   ACCOUNTS.slice(0,30).forEach(function(a,i){
     var n=String(i+1).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
     lines.push('');
-    lines.push(n+'. অ্যাকাউন্ট: '+(a.name||'(নাম অজানা)')+(a.fake?' (সম্ভবত ভুয়া অ্যাকাউন্ট)':''));
-    lines.push('   প্রোফাইল লিংক/আইডি: '+(a.link||'[যুক্ত করুন]'));
-    a.items.forEach(function(it){lines.push('   মন্তব্য ('+CATS[it.label].bn+'): "'+it.text+'"');});
+    lines.push(n+'. অ্যাকাউন্টের নাম: '+(a.name||'(নাম অজানা)'));
+    lines.push('    প্রোফাইল লিংক/আইডি: '+(a.link||'[যুক্ত করুন]'));
+    if(a.fake) lines.push('    বিশেষ দ্রষ্টব্য: সম্ভবত ভুয়া অ্যাকাউন্ট');
+    a.items.forEach(function(it){lines.push('    মন্তব্য ('+CATS[it.label].bn+'): "'+it.text+'"');});
   });
   return lines.join('\n');
 }
 function drawBars(){
   var wrap=document.getElementById('bars'); wrap.innerHTML='';
   var max=0; for(var k in DIST) if(DIST[k]>max) max=DIST[k];
+  if(ANALYSED.length){var h=document.createElement('p');h.className='hint';h.style.margin='0';
+    h.textContent=t2('Tap a category to see every comment in it.','কোনো শ্রেণিতে চাপ দিলে তার সব মন্তব্য দেখা যাবে।');wrap.appendChild(h);}
   Object.keys(CATS).filter(function(k){return DIST[k];}).forEach(function(k){
     var row=document.createElement('div'); row.className='brow';
-    row.innerHTML='<div>'+CATS[k][LANG]+'</div><div class="btrack"><div class="bfill" style="background:'+CATS[k].color+'"></div></div><div class="bnum">'+DIST[k]+'</div>';
+    row.innerHTML='<div>'+CATS[k][LANG]+(ANALYSED.length?' <span class="more">▾</span>':'')+'</div><div class="btrack"><div class="bfill" style="background:'+CATS[k].color+'"></div></div><div class="bnum">'+DIST[k]+'</div>';
     wrap.appendChild(row);
+    if(ANALYSED.length){
+      var list=document.createElement('div'); list.className='blist'; list.style.display='none';
+      ANALYSED.filter(function(r){return r.label===k;}).forEach(function(r){
+        var it=document.createElement('div'); it.className='bitem';
+        var b=document.createElement('b'); b.textContent=(r.name||t2('(no name)','(নাম নেই)'))+': '; it.appendChild(b);
+        it.appendChild(document.createTextNode(r.text)); list.appendChild(it);
+      });
+      wrap.appendChild(list);
+      row.classList.add('tap'); row.setAttribute('role','button'); row.tabIndex=0; row.setAttribute('aria-expanded','false');
+      var toggle=function(){var open=list.style.display==='none';list.style.display=open?'block':'none';row.setAttribute('aria-expanded',String(open));row.querySelector('.more').textContent=open?'▴':'▾';};
+      row.onclick=toggle; row.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}};
+    }
     var f=row.querySelector('.bfill');
     setTimeout(function(){f.style.width=(DIST[k]/max*100)+'%';},60);
   });
@@ -1307,6 +1349,12 @@ function copyText(id,okId){
   else{fallbackCopy(t);done();}
 }
 function fallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+function setDraft(dr){
+  var esc=function(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
+  document.getElementById('draft').innerHTML=esc(dr).replace(/\[[^\]\n]{1,40}\]/g,function(m){return '<mark class="ph">'+m+'</mark>';});
+  var n=(dr.match(/\[[^\]\n]{1,40}\]/g)||[]).length;
+  [].forEach.call(document.querySelectorAll('.phc'),function(el){var bn=el.closest('[data-bn]');el.textContent=bn?String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];})+'টি বাকি':n+' left';});
+}
 function copyDraft(){
   var t=document.getElementById('draft').textContent;
   var done=function(){
