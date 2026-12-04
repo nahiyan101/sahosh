@@ -14,6 +14,7 @@ global.fetch = async (url, opts) => {
 
 const classify = require('../api/classify');
 const comments = require('../api/comments');
+const screenshot = require('../api/screenshot');
 
 let ipCounter = 0;
 function call(handler, body, method = 'POST') {
@@ -103,5 +104,21 @@ function call(handler, body, method = 'POST') {
   }
   assert.strictEqual(last, 429);
 
-  console.log('All 10 API tests passed.');
+  // 11. Screenshot reading: image is passed as an image block, output cleaned
+  const tiny = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
+  fakeReply = '{"comments":[{"name":"Rony","text":"ভাই ভিডিওটা দেন"},{"name":"","text":"  "},{"name":"Arif","text":"nijer dosh"}]}';
+  r = await call(screenshot, { image: tiny });
+  assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual(r.body.comments, [{ name: 'Rony', text: 'ভাই ভিডিওটা দেন' }, { name: 'Arif', text: 'nijer dosh' }]);
+  const blocks = lastRequest.body.messages[0].content;
+  assert.strictEqual(blocks[0].type, 'image'); assert.strictEqual(blocks[0].source.media_type, 'image/jpeg');
+
+  // 12. Screenshot: non-image or oversized input is refused before any model call
+  lastRequest = null;
+  r = await call(screenshot, { image: 'data:text/html;base64,PHNjcmlwdD4=' });
+  assert.strictEqual(r.status, 400); assert.strictEqual(lastRequest, null);
+  r = await call(screenshot, { image: 'data:image/png;base64,' + 'A'.repeat(2100000) });
+  assert.ok(r.status === 400, 'oversized image refused');
+
+  console.log('All 12 API tests passed.');
 })().catch(e => { console.error('TEST FAILED:', e.message); process.exit(1); });
