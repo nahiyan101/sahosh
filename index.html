@@ -299,6 +299,7 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;margin-top:14px}
 .acclist .tag2{display:inline-block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border:2px solid var(--ink);border-radius:999px;margin-left:6px;background:var(--paper)}
 .acclist .lk{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all;color:var(--ink-2)}
 .acclist q{display:block;color:var(--ink-2);margin-top:2px}
+.acclist .lk.none{font-family:inherit;font-size:13.5px;word-break:normal;font-style:italic}
 .racc td{font-size:13px;word-break:break-word}
 .racc td:first-child,.racc th:first-child{width:26px;padding-right:8px}
 .racc td:nth-child(2),.racc th:nth-child(2){padding-right:10px}
@@ -1203,7 +1204,7 @@ function renderAccounts(){
     var tg=document.createElement('span');tg.className='tag2';tg.textContent=CATS[a.items[0].label][LANG];li.appendChild(tg);
     if(a.items.length>1){var rp=document.createElement('span');rp.className='tag2';rp.textContent=t2(a.items.length+' comments',bnNum(a.items.length)+'টি মন্তব্য');li.appendChild(rp);}
     if(a.fake){var fk=document.createElement('span');fk.className='tag2';fk.textContent=t2('possibly fake','সম্ভবত ভুয়া');li.appendChild(fk);}
-    var lk=document.createElement('div');lk.className='lk';lk.textContent=a.link||t2('No profile link yet: add it in the list above.','প্রোফাইল লিংক নেই: ওপরের তালিকায় যোগ করুন।');li.appendChild(lk);
+    var lk=document.createElement('div');lk.className=a.link?'lk':'lk none';lk.textContent=a.link||t2('No profile link yet: add it in the list above.','প্রোফাইল লিংক নেই: ওপরের তালিকায় যোগ করুন।');li.appendChild(lk);
     var q=document.createElement('q');q.textContent=a.items[0].text;li.appendChild(q);
     ol.appendChild(li);
   });
