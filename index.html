@@ -261,7 +261,8 @@ label{display:block;font-size:14.5px;font-weight:700;margin-bottom:9px}
 
 .samples{margin-top:22px;padding-top:20px;border-top:2.5px solid var(--ink)}
 .sample{font-size:15px;font-weight:600;padding:12px 15px;background:var(--paper);border:2.5px solid var(--ink);border-radius:12px;margin-bottom:9px}
-.sample .cat{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:3px}
+.sample .cat{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:3px;color:var(--ink)!important}
+.sample .cat i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);margin-right:7px;vertical-align:-1px}
 
 /* ---------- report ---------- */
 .report{background:var(--paper-2);border:var(--bd);border-radius:18px;box-shadow:var(--sh-lg);padding:clamp(24px,3.6vw,40px)}
@@ -281,6 +282,8 @@ label{display:block;font-size:14.5px;font-weight:700;margin-bottom:9px}
 .draft{background:var(--paper-2);border:var(--bd);border-radius:18px;box-shadow:var(--sh);padding:26px;font-size:16px;font-weight:500;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
 .copied{font-size:14px;font-weight:700;color:var(--pine);opacity:0;transition:.2s}
 .copied.show{opacity:1}
+.b-dark .draft{color:var(--ink)}
+.b-dark .copied{color:var(--butter)}
 
 /* ---------- helplines ---------- */
 .lines{display:grid;gap:12px;margin-top:20px}
@@ -632,6 +635,10 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
       <p style="font-size:16px;color:#D6E3D9" data-en>Explaining this over and over is exhausting. Here's a message you can send, so you only have to say it once.</p>
       <p style="font-size:16px;color:#D6E3D9" data-bn>বারবার ব্যাখ্যা করা ক্লান্তিকর। এই বার্তাটি পাঠাতে পারেন, যাতে একবারই বলতে হয়।</p>
       <div class="draft mt-s" style="font-size:16px" id="trusted">—</div>
+      <div class="btns mt-s">
+        <button class="btn sm" onclick="copyText('trusted','copiedT')"><span data-en>Copy message</span><span data-bn>বার্তা কপি</span></button>
+        <span class="copied" id="copiedT"><span data-en>✓ Copied</span><span data-bn>✓ কপি হয়েছে</span></span>
+      </div>
     </div>
 
     <div class="btns mt-l">
@@ -977,7 +984,8 @@ function drawBars(){
   var s=document.getElementById('samples'); s.innerHTML='';
   Object.keys(SAMPLES).filter(function(k){return CATS[k];}).forEach(function(k){
     var d=document.createElement('div'); d.className='sample';
-    d.innerHTML='<span class="cat" style="color:'+CATS[k].color+'">'+CATS[k][LANG]+'</span>'+SAMPLES[k];
+    d.innerHTML='<span class="cat"><i style="background:'+CATS[k].color+'"></i>'+CATS[k][LANG]+'</span>';
+    d.appendChild(document.createTextNode(SAMPLES[k]));
     s.appendChild(d);
   });
 }
@@ -1029,6 +1037,13 @@ function savePdf(){
   }
   window.print();
 }
+function copyText(id,okId){
+  var t=document.getElementById(id).textContent;
+  var done=function(){var el=document.getElementById(okId);el.classList.add('show');setTimeout(function(){el.classList.remove('show');},1600);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallbackCopy(t);done();});}
+  else{fallbackCopy(t);done();}
+}
+function fallbackCopy(t){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
 function copyDraft(){
   var t=document.getElementById('draft').textContent;
   var done=function(){
