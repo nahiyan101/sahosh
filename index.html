@@ -283,6 +283,26 @@ label{display:block;font-size:14.5px;font-weight:700;margin-bottom:9px}
 .copied{font-size:14px;font-weight:700;color:var(--pine);opacity:0;transition:.2s}
 .copied.show{opacity:1}
 .b-dark .draft{color:var(--ink)}
+details summary{cursor:pointer;font-weight:700;font-size:15px;margin-top:14px}
+.cropwrap{border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#222;touch-action:none}
+.cropwrap canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.prow{border:2.5px solid var(--ink);border-radius:13px;background:var(--paper);padding:12px;margin-bottom:10px;display:grid;gap:8px}
+.prow .top{display:flex;gap:8px;align-items:center}
+.prow input[type=text],.prow textarea{font-size:15px;padding:8px 10px}
+.prow .top input{flex:1;min-width:0;font-weight:700}
+.prow .del{border:2px solid var(--ink);background:var(--paper-2);border-radius:999px;width:34px;height:34px;flex-shrink:0;cursor:pointer;font-weight:700}
+.prow .fake{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:600}
+.prow .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.acclist{padding-left:22px}
+.acclist li{margin-bottom:12px;font-size:15px}
+.acclist .nm{font-weight:700}
+.acclist .tag2{display:inline-block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border:2px solid var(--ink);border-radius:999px;margin-left:6px;background:var(--paper)}
+.acclist .lk{font-family:ui-monospace,monospace;font-size:12.5px;word-break:break-all;color:var(--ink-2)}
+.acclist q{display:block;color:var(--ink-2);margin-top:2px}
+.racc td{font-size:13px;word-break:break-word}
+.racc td:first-child,.racc th:first-child{width:26px;padding-right:8px}
+.racc td:nth-child(2),.racc th:nth-child(2){padding-right:10px}
+.racc td:last-child{text-align:left!important}
 .b-dark .copied{color:var(--butter)}
 
 /* ---------- helplines ---------- */
@@ -319,6 +339,8 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
   .rsec{margin-bottom:13px}.rhead{margin-bottom:14px;padding-bottom:10px}
   .rtable td{padding:5px 0}.rtable th{padding:5px 0}.rsec li{margin-bottom:2px!important}
   .rsec,.rtable tr{break-inside:avoid}
+  #rAccWrap{break-before:page}
+  #rAccWrap .rtable tr{break-inside:avoid}
 }
 @page{margin:14mm}
 </style>
@@ -495,20 +517,48 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
   <section class="screen" id="s4">
     <span class="eyebrow" data-en>Step 4</span><span class="eyebrow" data-bn>ধাপ ৪</span>
     <h2 data-en>Turn the comments into evidence</h2><h2 data-bn>মন্তব্যগুলোকে প্রমাণে রূপ দিন</h2>
-    <p class="lead" data-en>Copy the comments from the post and paste them here. Sahosh sorts them by type and counts them, so you never have to read through them yourself.</p>
-    <p class="lead" data-bn>পোস্টের মন্তব্যগুলো কপি করে এখানে পেস্ট করুন। সাহস সেগুলো ধরন অনুযায়ী সাজিয়ে গুনে দেবে, যাতে আপনাকে নিজে পড়তে না হয়।</p>
+    <p class="lead" data-en>Add screenshots of the comments. Sahosh lists each account and what they wrote, sorts the abuse, and puts the worst accounts in your police complaint.</p>
+    <p class="lead" data-bn>মন্তব্যের স্ক্রিনশট দিন। সাহস প্রতিটি অ্যাকাউন্ট ও তাদের মন্তব্যের তালিকা করবে, হয়রানি শ্রেণিবদ্ধ করবে, আর সবচেয়ে গুরুতর অ্যাকাউন্টগুলো আপনার পুলিশ অভিযোগে যুক্ত করবে।</p>
 
     <div class="block b-butter mt">
       <label for="postlink"><span data-en>Link to the post</span><span data-bn>পোস্টের লিংক</span></label>
       <input type="text" id="postlink" placeholder="https://facebook.com/...">
       <div style="height:18px"></div>
-      <label for="comments"><span data-en>Paste the comments</span><span data-bn>মন্তব্যগুলো পেস্ট করুন</span></label>
-      <textarea id="comments" rows="7"></textarea>
+      <label><span data-en>Screenshots of the comments</span><span data-bn>মন্তব্যের স্ক্রিনশট</span></label>
+      <input type="file" id="shots" accept="image/*" multiple style="display:none">
       <div class="btns mt-s">
-        <button class="chip" onclick="demoComments()"><span data-en>⚡ Load a demo thread (sample of 186 comments)</span><span data-bn>⚡ ডেমো থ্রেড লোড করুন (১৮৬টি মন্তব্যের নমুনা)</span></button>
+        <button class="btn sm" onclick="document.getElementById('shots').click()"><span data-en>Add screenshots</span><span data-bn>স্ক্রিনশট যোগ করুন</span></button>
+        <button class="chip" onclick="demoComments()"><span data-en>⚡ Load demo accounts</span><span data-bn>⚡ ডেমো অ্যাকাউন্ট লোড করুন</span></button>
       </div>
-      <p class="hint" data-en>Only the comment text is analysed. Your photo is never uploaded, stored, or put in the report.</p>
-      <p class="hint" data-bn>শুধু মন্তব্যের লেখা বিশ্লেষণ করা হয়। আপনার ছবি কখনো আপলোড, সংরক্ষণ বা রিপোর্টে যুক্ত হয় না।</p>
+      <p class="hint" data-en>You'll crop each screenshot to <b>just the comments</b>. Keep your photo and the video outside the box: only the area you select is read, and nothing is stored.</p>
+      <p class="hint" data-bn>প্রতিটি স্ক্রিনশট থেকে <b>শুধু মন্তব্যের অংশ</b> বেছে নেবেন। আপনার ছবি ও ভিডিও বাক্সের বাইরে রাখুন: শুধু বেছে নেওয়া অংশটি পড়া হয়, কিছুই সংরক্ষণ করা হয় না।</p>
+      <details class="mt-s">
+        <summary><span data-en>Or paste comments as text</span><span data-bn>অথবা মন্তব্য লেখা হিসেবে পেস্ট করুন</span></summary>
+        <textarea id="comments" rows="5" class="mt-s"></textarea>
+        <p class="hint" data-en>One comment per line. If you can, write it as <b>Name: comment</b>.</p>
+        <p class="hint" data-bn>প্রতি লাইনে একটি মন্তব্য। পারলে লিখুন <b>নাম: মন্তব্য</b>।</p>
+        <div class="btns mt-s"><button class="btn sm alt" onclick="addPasted()"><span data-en>Add to the list</span><span data-bn>তালিকায় যোগ করুন</span></button></div>
+      </details>
+    </div>
+
+    <div class="block mt" id="cropper" style="display:none">
+      <h3 id="cropTitle"></h3>
+      <p class="hint" data-en>Drag a box around the comments only. Your photo and the post must stay outside it.</p>
+      <p class="hint" data-bn>শুধু মন্তব্যগুলোর চারপাশে একটি বাক্স টানুন। আপনার ছবি ও পোস্ট এর বাইরে থাকবে।</p>
+      <div class="cropwrap mt-s"><canvas id="cropCanvas"></canvas></div>
+      <div class="btns mt-s">
+        <button class="btn sm" id="cropUse" onclick="useCrop()" disabled><span data-en>Read this area</span><span data-bn>এই অংশ পড়ুন</span></button>
+        <button class="btn sm alt" onclick="nextShot()"><span data-en>Skip</span><span data-bn>বাদ দিন</span></button>
+      </div>
+    </div>
+    <p class="hint mt-s" id="shotStatus" style="font-weight:700"></p>
+
+    <div class="block mt" id="review" style="display:none">
+      <h3 data-en>Check the list</h3><h3 data-bn>তালিকাটি যাচাই করুন</h3>
+      <p class="hint" data-en>Fix any name or comment that was misread, and delete anything that is wrong. <b>Profile link / ID</b> is optional: on Facebook, long-press the name, then <b>Copy link</b>. Police can act on links much more easily than on names.</p>
+      <p class="hint" data-bn>ভুল পড়া নাম বা মন্তব্য ঠিক করুন, ভুল কিছু থাকলে মুছে দিন। <b>প্রোফাইল লিংক / আইডি</b> ঐচ্ছিক: ফেসবুকে নামের ওপর চেপে ধরে <b>Copy link</b> করুন। নামের চেয়ে লিংক দিয়ে পুলিশ অনেক সহজে ব্যবস্থা নিতে পারে।</p>
+      <div id="rows" class="mt-s"></div>
+      <div class="btns mt-s"><button class="chip" onclick="addRow({name:'',text:''},true)"><span data-en>+ Add a person</span><span data-bn>+ একজন যোগ করুন</span></button></div>
     </div>
 
     <div class="btns mt">
@@ -528,6 +578,12 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
           <h3 data-en>Examples from each category</h3><h3 data-bn>প্রতিটি শ্রেণি থেকে উদাহরণ</h3>
           <div id="samples" class="mt-s"></div>
         </div>
+      </div>
+      <div class="block mt">
+        <h3 data-en>Accounts to report</h3><h3 data-bn>যে অ্যাকাউন্টগুলোর বিরুদ্ধে অভিযোগ করবেন</h3>
+        <p class="hint" data-en>Most serious first: threats, exposing your identity and asking for the video rank highest, then repeat commenters. These go into your evidence report and your police complaint. Sahosh never posts or shares them anywhere.</p>
+        <p class="hint" data-bn>সবচেয়ে গুরুতর আগে: হুমকি, পরিচয় প্রকাশ ও ভিডিও চাওয়া সবার ওপরে, তারপর বারবার মন্তব্যকারী। এগুলো আপনার প্রমাণ রিপোর্ট ও পুলিশ অভিযোগে যাবে। সাহস এগুলো কোথাও প্রকাশ বা শেয়ার করে না।</p>
+        <ol id="accounts" class="acclist mt-s"></ol>
       </div>
       <div class="btns mt">
         <button class="btn" onclick="go(5)"><span data-en>Build my report</span><span data-bn>আমার রিপোর্ট তৈরি করুন</span></button>
@@ -590,6 +646,19 @@ body[data-lang="bn"] .brow{letter-spacing:normal}
       <div class="rsec" style="border-top:2.5px solid var(--ink);padding-top:15px;margin-bottom:0">
         <p style="font-size:13px;color:var(--ink-2)" data-en>Generated on the subject's own device. No copy of this report, the source material, or the subject's identity was transmitted to or retained by Sahosh.</p>
         <p style="font-size:13px;color:var(--ink-2)" data-bn>ভুক্তভোগীর নিজের ডিভাইসে তৈরি। এই রিপোর্ট, উৎস উপাদান বা পরিচয়ের কোনো অনুলিপি সাহস-এ পাঠানো বা সংরক্ষণ করা হয়নি।</p>
+      </div>
+      <div class="rsec" id="rAccWrap" style="display:none">
+        <h4 data-en>Annex A: accounts involved (most serious first)</h4><h4 data-bn>সংযুক্তি-ক: অভিযুক্ত অ্যাকাউন্টসমূহ (গুরুতর থেকে কম)</h4>
+        <table class="rtable racc">
+          <thead><tr><th>#</th>
+            <th data-en>Account</th><th data-bn>অ্যাকাউন্ট</th>
+            <th data-en>Type</th><th data-bn>ধরন</th>
+            <th data-en>Comment</th><th data-bn>মন্তব্য</th>
+          </tr></thead>
+          <tbody id="raccounts"></tbody>
+        </table>
+        <p style="font-size:12.5px;color:var(--ink-2);margin-top:8px" data-en>Names as shown on the platform. Profile links were added by the subject where available. "Possibly fake" marks accounts the subject flagged as fake.</p>
+        <p style="font-size:12.5px;color:var(--ink-2);margin-top:8px" data-bn>নাম প্ল্যাটফর্মে যেভাবে দেখা যায়। যেখানে পাওয়া গেছে, ভুক্তভোগী প্রোফাইল লিংক যুক্ত করেছেন। "সম্ভবত ভুয়া" চিহ্নিত অ্যাকাউন্টগুলো ভুক্তভোগী ভুয়া বলে চিহ্নিত করেছেন।</p>
       </div>
     </div>
   </section>
@@ -688,7 +757,6 @@ var DEMO_STORY={
  en:"A page called \"Dhaka Live Update\" posted a video of me at my campus gate yesterday. I was just standing there waiting for a rickshaw. They zoomed in on me and wrote a caption about \"modern girls\". It has 3,000 shares now. My cousin sent it to me. The comments are horrible. I don't know what to do, I can't tell my family.",
  bn:"গতকাল \"ঢাকা লাইভ আপডেট\" নামের একটি পেজ ক্যাম্পাস গেটে আমার একটি ভিডিও পোস্ট করেছে। আমি শুধু রিকশার জন্য দাঁড়িয়ে ছিলাম। ওরা জুম করে ধরেছে আর \"আধুনিক মেয়ে\" নিয়ে ক্যাপশন দিয়েছে। এখন ৩,০০০ শেয়ার হয়ে গেছে। আমার কাজিন আমাকে পাঠিয়েছে। মন্তব্যগুলো ভয়ানক। আমি কী করব বুঝতে পারছি না, পরিবারকে বলতে পারছি না।"};
 
-var DEMO_COMMENTS=["এই ড্রেস পরে বাইরে গেলে এমনই হবে","nijer dosh nijei dekhuk","ভাই পুরো ভিডিওটা ইনবক্সে দেন","লিংক কেউ দিবেন?","এগুলাই নাকি স্টুডেন্ট","মেয়েদের এত রাত পর্যন্ত বাইরে কী","share kore dilam","চিনে রাখলাম, এলাকায় আসলে দেখা হবে","ফ্যামিলি কী শিখাইলো","ei meyeta amader campus er","নাম ঠিকানা কেউ জানেন?","এটা অন্যায়, পেজটা রিপোর্ট করেন সবাই","ছিঃ, একটা মেয়ের ভিডিও এভাবে দেওয়া যায়?","amio report korechi, apnara o korun","দেখতে কেমন লাগতেছে দেখেন","পোশাক দেখলেই বোঝা যায়","bhai inbox e den please","এই পেজ বন্ধ করা দরকার","মেয়েটার কোনো দোষ নাই, যে ভিডিও করছে তার দোষ","screenshot niye rakhlam"];
 
 var CATS={
  blame:{en:"Victim-blaming",bn:"দোষারোপ",color:"#BC4726"},
@@ -699,9 +767,7 @@ var CATS={
  support:{en:"Supportive",bn:"সমর্থনমূলক",color:"#2A6049"},
  neutral:{en:"Other / neutral",bn:"অন্যান্য / নিরপেক্ষ",color:"#9A8F7A"}};
 
-var DEMO_DIST={blame:52,body:41,share:38,dox:19,threat:7,support:29};
-var DIST=Object.assign({},DEMO_DIST);
-var DEMO_SAMPLES;
+var DIST={};
 
 var SAMPLES={blame:"এই ড্রেস পরে বাইরে গেলে এমনই হবে",body:"পোশাক দেখলেই বোঝা যায়",share:"ভাই পুরো ভিডিওটা ইনবক্সে দেন",dox:"নাম ঠিকানা কেউ জানেন?",threat:"চিনে রাখলাম, এলাকায় আসলে দেখা হবে",support:"মেয়েটার কোনো দোষ নাই, যে ভিডিও করছে তার দোষ"};
 
@@ -875,6 +941,7 @@ function setLang(l){
   document.getElementById('comments').placeholder=ph[l].c;
   if(document.getElementById('analysis').style.display!=='none'){drawBars();buildReport(total());}
   stampDate(); renderVerdict(); paintMode();
+  if(typeof renderRows==='function'&&ROWS.length){renderRows();renderAccounts();}
 }
 function total(){var t=0;for(var k in DIST)t+=DIST[k];return t;}
 
@@ -925,19 +992,198 @@ function renderLists(){
   buildChecks('checklist',CHECKS); buildDonts('donts',DONTS);
   buildChecks('bychecks',BYCHECKS); buildDonts('bydonts',BYDONTS);
   var lk=(document.getElementById('postlink')||{}).value||'';
-  document.getElementById('draft').textContent=lk?DRAFT.replace('[লিংক]',lk):DRAFT;
+  var dr=lk?DRAFT.replace('[লিংক]',lk):DRAFT;
+  if(typeof ACCOUNTS!=='undefined'&&ACCOUNTS.length){
+    var n=String(Math.min(ACCOUNTS.length,30)).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
+    dr=dr.replace('\n\nএই কার্যক্রম','\n\nমন্তব্যকারীদের মধ্যে '+n+'টি অভিযুক্ত অ্যাকাউন্টের নাম, প্রোফাইল লিংক ও মন্তব্য সংযুক্তি-ক-তে উল্লেখ করা হলো।\n\nএই কার্যক্রম')
+         .replace('সংযুক্তি: প্রমাণ সারসংক্ষেপ (১ পৃষ্ঠা), স্ক্রিনশট।','সংযুক্তি: প্রমাণ সারসংক্ষেপ, স্ক্রিনশট, অভিযুক্ত অ্যাকাউন্টসমূহের তালিকা (সংযুক্তি-ক)।')
+       +accountsAnnexText();
+  }
+  document.getElementById('draft').textContent=dr;
   document.getElementById('trusted').textContent=TRUSTED[LANG];
 }
 
+/* ===== Step 4: accounts and comments ===== */
 var cbox=document.getElementById('comments');
-cbox.addEventListener('input',function(){
-  document.getElementById('go4').disabled=cbox.value.trim().length<10;
-  if(cbox.dataset.demo==='1'&&cbox.value!==DEMO_COMMENTS.join('\n')) cbox.dataset.demo='0';
-});
+var ROWS=[];        // {name,text,link,fake,label,demo}
+var ACCOUNTS=[];    // grouped and ranked, abusive only
+var SEV={threat:5,dox:4,share:4,body:2,blame:2,support:0,neutral:0};
+// Invented demo accounts. No real people.
+var DEMO_ROWS=[
+ ["Rony Dhaka Boy","ভাই পুরো ভিডিওটা ইনবক্সে দেন","share","https://facebook.com/profile.php?id=100000000000101"],
+ ["Sabbir Ahmed 07","চিনে রাখলাম, এলাকায় আসলে দেখা হবে","threat","https://facebook.com/profile.php?id=100000000000102"],
+ ["Sabbir Ahmed 07","নাম ঠিকানা কেউ জানেন?","dox",""],
+ ["Mr. Tanvir Official","এই ড্রেস পরে বাইরে গেলে এমনই হবে","blame",""],
+ ["Arif Khan","nijer dosh nijei dekhuk","blame",""],
+ ["Rony Dhaka Boy","bhai inbox e den please","share",""],
+ ["Hridoy Hasan","লিংক কেউ দিবেন?","share",""],
+ ["Shuvo Islam","এগুলাই নাকি স্টুডেন্ট","blame",""],
+ ["Nayeem Ali","মেয়েদের এত রাত পর্যন্ত বাইরে কী","blame",""],
+ ["Kamrul Joy","share kore dilam","share",""],
+ ["Jibon Ahmed","ফ্যামিলি কী শিখাইলো","blame",""],
+ ["Campus King","ei meyeta amader campus er","dox",""],
+ ["Rasel Mia","দেখতে কেমন লাগতেছে দেখেন","body",""],
+ ["Mr. Tanvir Official","পোশাক দেখলেই বোঝা যায়","body",""],
+ ["Nusrat Jahan","এটা অন্যায়, পেজটা রিপোর্ট করেন সবাই","support",""],
+ ["Farzana Akter","ছিঃ, একটা মেয়ের ভিডিও এভাবে দেওয়া যায়?","support",""],
+ ["Tasnim Rahman","amio report korechi, apnara o korun","support",""],
+ ["Mehedi Hasan","এই পেজ বন্ধ করা দরকার","support",""],
+ ["Sumaiya Islam","মেয়েটার কোনো দোষ নাই, যে ভিডিও করছে তার দোষ","support",""],
+ ["Akash Roy","screenshot niye rakhlam","neutral",""]];
+
+function t2(en,bn){return LANG==='bn'?bn:en;}
+function bnNum(n){return LANG==='bn'?String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];}):String(n);}
+function syncGo4(){document.getElementById('go4').disabled=!ROWS.some(function(r){return r.text.trim();});}
+
+function addRow(r,focus){
+  ROWS.push({name:r.name||'',text:r.text||'',link:r.link||'',fake:!!r.fake,label:r.label||'',demo:!!r.demo});
+  renderRows();
+  if(focus){var all=document.querySelectorAll('#rows .prow input.nm');if(all.length)all[all.length-1].focus();}
+}
+function renderRows(){
+  var box=document.getElementById('rows'); box.innerHTML='';
+  document.getElementById('review').style.display=ROWS.length?'block':'none';
+  ROWS.forEach(function(r,i){
+    var d=document.createElement('div'); d.className='prow';
+    d.innerHTML='<div class="top"><input type="text" class="nm"><button class="del" title="Remove">✕</button></div>'+
+      '<textarea rows="2" class="tx"></textarea><input type="text" class="lk">'+
+      '<label class="fake"><input type="checkbox" class="fk"> <span></span></label><div class="lab"></div>';
+    var nm=d.querySelector('.nm'), tx=d.querySelector('.tx'), lk=d.querySelector('.lk'), fk=d.querySelector('.fk');
+    nm.value=r.name; nm.placeholder=t2('Account name','অ্যাকাউন্টের নাম');
+    tx.value=r.text; tx.placeholder=t2('What they wrote','তারা যা লিখেছে');
+    lk.value=r.link; lk.placeholder=t2('Profile link or ID (optional)','প্রোফাইল লিংক বা আইডি (ঐচ্ছিক)');
+    fk.checked=r.fake; d.querySelector('.fake span').textContent=t2('Looks like a fake account','ভুয়া অ্যাকাউন্ট মনে হচ্ছে');
+    if(r.label&&CATS[r.label]){var lb=d.querySelector('.lab');lb.innerHTML='<i style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #17150F;margin-right:6px;background:'+CATS[r.label].color+'"></i>';lb.appendChild(document.createTextNode(CATS[r.label][LANG]));}
+    nm.oninput=function(){r.name=nm.value;r.demo=false;};
+    tx.oninput=function(){r.text=tx.value;r.label='';r.demo=false;syncGo4();};
+    lk.oninput=function(){r.link=lk.value.trim();};
+    fk.onchange=function(){r.fake=fk.checked;};
+    d.querySelector('.del').onclick=function(){ROWS.splice(i,1);renderRows();};
+    box.appendChild(d);
+  });
+  syncGo4();
+}
 function demoComments(){
-  cbox.value=DEMO_COMMENTS.join('\n'); cbox.dataset.demo='1';
-  document.getElementById('go4').disabled=false;
+  ROWS=[]; DEMO_ROWS.forEach(function(x){ROWS.push({name:x[0],text:x[1],label:'',link:x[3],fake:x[0]==='Campus King',demo:true,_demoLabel:x[2]});});
   document.getElementById('postlink').value='https://facebook.com/dhakaliveupdate/posts/8841207735';
+  renderRows();
+}
+function addPasted(){
+  cbox.value.split('\n').map(function(x){return x.trim();}).filter(Boolean).forEach(function(line){
+    var m=line.match(/^([^:：]{1,60})[:：]\s*(.+)$/);
+    if(m) ROWS.push({name:m[1].trim(),text:m[2].trim(),link:'',fake:false,label:''});
+    else ROWS.push({name:'',text:line,link:'',fake:false,label:''});
+  });
+  cbox.value=''; renderRows();
+}
+
+/* --- screenshots: crop in the browser, then read --- */
+var SHOTS=[], SHOT_I=0, IMG=null, SEL=null, DRAG=null;
+document.getElementById('shots').addEventListener('change',function(e){
+  SHOTS=[].slice.call(e.target.files||[]).slice(0,20); SHOT_I=0; e.target.value='';
+  if(SHOTS.length) showShot();
+});
+function showShot(){
+  var box=document.getElementById('cropper');
+  if(SHOT_I>=SHOTS.length){box.style.display='none';IMG=null;return;}
+  box.style.display='block'; SEL=null; document.getElementById('cropUse').disabled=true;
+  document.getElementById('cropTitle').textContent=t2('Screenshot '+(SHOT_I+1)+' of '+SHOTS.length,'স্ক্রিনশট '+bnNum(SHOT_I+1)+'/'+bnNum(SHOTS.length));
+  var url=URL.createObjectURL(SHOTS[SHOT_I]); IMG=new Image();
+  IMG.onload=function(){URL.revokeObjectURL(url);drawCrop();box.scrollIntoView({behavior:'smooth',block:'start'});};
+  IMG.src=url;
+}
+function drawCrop(){
+  var c=document.getElementById('cropCanvas'), x=c.getContext('2d');
+  var sc=Math.min(1,900/IMG.naturalWidth); c.width=Math.round(IMG.naturalWidth*sc); c.height=Math.round(IMG.naturalHeight*sc); c._sc=sc;
+  x.drawImage(IMG,0,0,c.width,c.height);
+  if(SEL){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,c.width,c.height);
+    x.drawImage(IMG,SEL.x/sc,SEL.y/sc,SEL.w/sc,SEL.h/sc,SEL.x,SEL.y,SEL.w,SEL.h);
+    x.strokeStyle='#EFC25C';x.lineWidth=Math.max(3,c.width/200);x.strokeRect(SEL.x,SEL.y,SEL.w,SEL.h);}
+}
+(function(){
+  var c=document.getElementById('cropCanvas');
+  function pt(e){var r=c.getBoundingClientRect();return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};}
+  c.addEventListener('pointerdown',function(e){if(!IMG)return;c.setPointerCapture(e.pointerId);DRAG=pt(e);SEL=null;drawCrop();});
+  c.addEventListener('pointermove',function(e){if(!DRAG)return;var p=pt(e);
+    SEL={x:Math.max(0,Math.min(DRAG.x,p.x)),y:Math.max(0,Math.min(DRAG.y,p.y)),w:Math.abs(p.x-DRAG.x),h:Math.abs(p.y-DRAG.y)};drawCrop();});
+  c.addEventListener('pointerup',function(){DRAG=null;document.getElementById('cropUse').disabled=!(SEL&&SEL.w>30&&SEL.h>30);});
+})();
+function nextShot(){SHOT_I++;showShot();}
+function setStatus(en,bn){document.getElementById('shotStatus').textContent=en?t2(en,bn):'';}
+function useCrop(){
+  var c=document.getElementById('cropCanvas'), sc=c._sc;
+  var sx=SEL.x/sc, sy=SEL.y/sc, sw=SEL.w/sc, sh=SEL.h/sc, k=Math.min(1,1100/sw);
+  var o=document.createElement('canvas'); o.width=Math.round(sw*k); o.height=Math.round(sh*k);
+  o.getContext('2d').drawImage(IMG,sx,sy,sw,sh,0,0,o.width,o.height);
+  var data=o.toDataURL('image/jpeg',0.85);
+  var n=SHOT_I+1;
+  if(!LIVE){
+    setStatus('Demo mode: screenshots can only be read when the live AI is on. Sample accounts were added so you can see how it works.','ডেমো মোড: লাইভ এআই চালু থাকলেই স্ক্রিনশট পড়া যায়। কীভাবে কাজ করে দেখাতে নমুনা অ্যাকাউন্ট যোগ করা হয়েছে।');
+    if(!ROWS.some(function(r){return r.demo;})) demoComments(); else renderRows();
+    nextShot(); return;
+  }
+  setStatus('Reading screenshot '+n+'…','স্ক্রিনশট '+bnNum(n)+' পড়া হচ্ছে…');
+  document.getElementById('cropUse').disabled=true;
+  apiPost('/api/screenshot',{image:data},60000).then(function(j){
+    if(j._status===200&&Array.isArray(j.comments)){
+      j.comments.forEach(function(cm){ROWS.push({name:cm.name,text:cm.text,link:'',fake:false,label:''});});
+      setStatus(j.comments.length+' comments found in screenshot '+n+'. Check them below.',
+                'স্ক্রিনশট '+bnNum(n)+'-এ '+bnNum(j.comments.length)+'টি মন্তব্য পাওয়া গেছে। নিচে যাচাই করুন।');
+      renderRows();
+    } else {
+      setStatus('Could not read screenshot '+n+'. Try a tighter crop, or paste the comments as text.','স্ক্রিনশট '+bnNum(n)+' পড়া যায়নি। আরও ছোট করে বেছে নিন, অথবা লেখা হিসেবে পেস্ট করুন।');
+    }
+    nextShot();
+  });
+}
+
+/* --- sorting and ranking --- */
+// Rough keyword sorter, used only in demo mode for text you typed yourself.
+var KW={threat:/দেখা হবে|মেরে|খুন|হুমকি|ধরব|শেষ করে|dekha hobe|mere felbo|khun/i,
+ dox:/নাম ঠিকানা|ঠিকানা|কোথায় থাকে|কোন ভার্সিটি|campus|thikana|address|kothay thake/i,
+ share:/ভিডিও.*দেন|লিংক|ইনবক্স|inbox|link|share kore|full video|পুরো ভিডিও/i,
+ body:/দেখতে|শরীর|ফিগার|figure|body|পোশাক দেখ/i,
+ blame:/দোষ|ড্রেস|পোশাক|ফ্যামিলি|রাত|dosh|dress|family/i,
+ support:/রিপোর্ট|অন্যায়|দোষ নাই|report|support|বন্ধ করা/i};
+function kwLabel(t){var order=['support','threat','dox','share','body','blame'];for(var i=0;i<order.length;i++)if(KW[order[i]].test(t))return order[i];return 'neutral';}
+
+function analyseComments(){
+  var rows=ROWS.filter(function(r){return r.text.trim();});
+  if(!rows.length) return;
+  var needAI=LIVE&&rows.some(function(r){return !r.demo;});
+  if(!needAI){
+    rows.forEach(function(r){r.label=r.demo?r._demoLabel:kwLabel(r.text);});
+    LIVE_COMMENTS=null; finishAnalysis(rows); return;
+  }
+  setBusy('go4',true);
+  // Only the comment text is sent. Account names and links stay in this browser.
+  apiPost('/api/comments',{comments:rows.slice(0,200).map(function(r){return r.text;})},60000).then(function(j){
+    setBusy('go4',false);
+    if(j._status!==200||!Array.isArray(j.labels)){
+      alert(t2('Analysis is not available right now. Please try again in a moment.','এই মুহূর্তে বিশ্লেষণ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।'));
+      return;
+    }
+    rows.forEach(function(r,i){r.label=CATS[j.labels[i]]?j.labels[i]:(r.demo?r._demoLabel:'neutral');});
+    LIVE_COMMENTS=true; finishAnalysis(rows);
+  });
+}
+function finishAnalysis(rows){
+  DIST={}; SAMPLES={};
+  rows.forEach(function(r){DIST[r.label]=(DIST[r.label]||0)+1;if(!SAMPLES[r.label]&&r.label!=='neutral')SAMPLES[r.label]=r.text.slice(0,140);});
+  var g={};
+  rows.forEach(function(r){
+    if(!SEV[r.label]) return;
+    // Same account = same name (or same link when there is no name). A link on any of their comments applies to all.
+    var key=(r.name||r.link||'').toLowerCase().replace(/\s+/g,' ').trim(); if(!key) return;
+    var a=g[key]||(g[key]={name:r.name,link:'',fake:false,items:[],score:0,worst:0});
+    if(r.link) a.link=r.link; if(r.fake) a.fake=true; if(!a.name&&r.name) a.name=r.name;
+    a.items.push({label:r.label,text:r.text});
+  });
+  ACCOUNTS=Object.keys(g).map(function(k){var a=g[k];
+    a.items.sort(function(x,y){return SEV[y.label]-SEV[x.label];});
+    a.worst=SEV[a.items[0].label]; a.score=a.worst*10+a.items.length; return a;})
+   .sort(function(x,y){return y.score-x.score;});
+  renderRows(); showAnalysis(); renderAccounts();
 }
 function showAnalysis(){
   var box=document.getElementById('analysis'); box.style.display='block';
@@ -948,28 +1194,31 @@ function showAnalysis(){
   drawBars(); buildReport(t);
   setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'});},80);
 }
-function analyseComments(){
-  var lines=cbox.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
-  if(cbox.dataset.demo==='1'||!LIVE){
-    DIST=Object.assign({},DEMO_DIST); SAMPLES=DEMO_SAMPLES; LIVE_COMMENTS=null;
-    showAnalysis(); return;
-  }
-  setBusy('go4',true);
-  apiPost('/api/comments',{comments:lines.slice(0,200)},60000).then(function(j){
-    setBusy('go4',false);
-    if(j._status!==200||!Array.isArray(j.labels)){
-      alert(LANG==='bn'?'এই মুহূর্তে বিশ্লেষণ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন, অথবা সরাসরি স্ক্রিনশট দিয়ে রিপোর্ট করুন।':'Analysis is not available right now. Please try again in a moment, or report directly with your screenshots.');
-      return;
-    }
-    DIST={}; SAMPLES={}; LIVE_COMMENTS=[];
-    j.labels.forEach(function(lab,i){
-      if(!CATS[lab]) lab='neutral';
-      DIST[lab]=(DIST[lab]||0)+1;
-      if(!SAMPLES[lab]&&lab!=='neutral') SAMPLES[lab]=lines[i].slice(0,140);
-      LIVE_COMMENTS.push(lab);
-    });
-    showAnalysis();
+function renderAccounts(){
+  var ol=document.getElementById('accounts'); if(!ol) return; ol.innerHTML='';
+  if(!ACCOUNTS.length){var li=document.createElement('li');li.textContent=t2('No abusive accounts found in this list.','এই তালিকায় হয়রানিমূলক কোনো অ্যাকাউন্ট পাওয়া যায়নি।');ol.appendChild(li);return;}
+  ACCOUNTS.forEach(function(a){
+    var li=document.createElement('li');
+    var nm=document.createElement('span');nm.className='nm';nm.textContent=a.name||t2('(no name)','(নাম নেই)');li.appendChild(nm);
+    var tg=document.createElement('span');tg.className='tag2';tg.textContent=CATS[a.items[0].label][LANG];li.appendChild(tg);
+    if(a.items.length>1){var rp=document.createElement('span');rp.className='tag2';rp.textContent=t2(a.items.length+' comments',bnNum(a.items.length)+'টি মন্তব্য');li.appendChild(rp);}
+    if(a.fake){var fk=document.createElement('span');fk.className='tag2';fk.textContent=t2('possibly fake','সম্ভবত ভুয়া');li.appendChild(fk);}
+    var lk=document.createElement('div');lk.className='lk';lk.textContent=a.link||t2('No profile link yet: add it in the list above.','প্রোফাইল লিংক নেই: ওপরের তালিকায় যোগ করুন।');li.appendChild(lk);
+    var q=document.createElement('q');q.textContent=a.items[0].text;li.appendChild(q);
+    ol.appendChild(li);
   });
+}
+function accountsAnnexText(){
+  if(!ACCOUNTS.length) return '';
+  var lines=['','','সংযুক্তি-ক: অভিযুক্ত অ্যাকাউন্টসমূহের তালিকা (গুরুতর থেকে কম)'];
+  ACCOUNTS.slice(0,30).forEach(function(a,i){
+    var n=String(i+1).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
+    lines.push('');
+    lines.push(n+'. অ্যাকাউন্ট: '+(a.name||'(নাম অজানা)')+(a.fake?' (সম্ভবত ভুয়া অ্যাকাউন্ট)':''));
+    lines.push('   প্রোফাইল লিংক/আইডি: '+(a.link||'[যুক্ত করুন]'));
+    a.items.forEach(function(it){lines.push('   মন্তব্য ('+CATS[it.label].bn+'): "'+it.text+'"');});
+  });
+  return lines.join('\n');
 }
 function drawBars(){
   var wrap=document.getElementById('bars'); wrap.innerHTML='';
@@ -1021,6 +1270,19 @@ function buildReport(t){
     tl={en:[us||"[Describe what happened, with dates]","Comments analysed: "+t+" (see table above)","[Add the date the post was published]","[Add the date you reported it to the platform]"],
         bn:[us||"[তারিখসহ ঘটনার বিবরণ দিন]","বিশ্লেষিত মন্তব্য: "+t+" (উপরের সারণি দেখুন)","[পোস্ট প্রকাশের তারিখ লিখুন]","[প্ল্যাটফর্মে রিপোর্টের তারিখ লিখুন]"]};
   }
+  var wrap=document.getElementById('rAccWrap'), rb=document.getElementById('raccounts');
+  if(wrap&&rb){ rb.innerHTML=''; wrap.style.display=ACCOUNTS.length?'block':'none';
+    ACCOUNTS.slice(0,30).forEach(function(a,i){
+      var tr=document.createElement('tr');
+      var c0=document.createElement('td');c0.textContent=bnNum(i+1);
+      var c1=document.createElement('td');var b=document.createElement('b');b.textContent=a.name||'—';c1.appendChild(b);
+      if(a.fake){c1.appendChild(document.createTextNode(t2(' (possibly fake)',' (সম্ভবত ভুয়া)')));}
+      var l=document.createElement('div');l.style.cssText='font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-all';l.textContent=a.link||t2('[profile link not added]','[প্রোফাইল লিংক যুক্ত হয়নি]');c1.appendChild(l);
+      var c2=document.createElement('td');c2.textContent=a.items.map(function(it){return CATS[it.label][LANG];}).filter(function(v,k,arr){return arr.indexOf(v)===k;}).join(', ');
+      var c3=document.createElement('td');c3.textContent=a.items.map(function(it){return '"'+it.text+'"';}).join(' ');
+      tr.appendChild(c0);tr.appendChild(c1);tr.appendChild(c2);tr.appendChild(c3);rb.appendChild(tr);
+    });
+  }
   var ul=document.getElementById('rtimeline'); ul.innerHTML='';
   tl[LANG].forEach(function(x){
     var li=document.createElement('li');
@@ -1055,7 +1317,6 @@ function copyDraft(){
        try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}
 }
 
-DEMO_SAMPLES=SAMPLES;
 renderLists(); setLang('en'); paintRail(); detectLive();
 </script>
 </body>

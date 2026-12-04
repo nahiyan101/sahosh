@@ -32,15 +32,18 @@ or who to contact — while the post keeps spreading.
 
 1. **Recognise** — names the type of abuse, cites the law, and makes clear it is not her fault
 2. **Act** — an ordered checklist to preserve evidence and lock down her accounts
-3. **Document** — sorts the abusive comments by type and generates a one-page evidence report
-4. **Respond** — drafts a formal Bangla complaint for PCSW or a General Diary
+3. **Document** — reads screenshots of the comments, lists each account and what they wrote, sorts the abuse by type, ranks the most serious accounts, and generates an evidence report
+4. **Respond** — drafts a formal Bangla complaint for PCSW or a General Diary, with an annex listing the accused accounts (name, optional profile link/ID, comments)
 5. **Support** — connects her to free existing services: 109, 999, Kaan Pete Roi
 6. **Bystander mode** — guides a friend who found the post on what actually helps
 
 ## Privacy by design
 
 No account, no login, nothing stored. Her photo is never uploaded or included
-in the report. A quick-exit button (or the Esc key) clears the page instantly.
+in the report: she crops each screenshot to the comments only, in her own browser,
+and only that area is read. Commenters' names and profile links stay in her browser
+and go only into her own report; just the comment text is sent for sorting.
+She reviews and corrects the list before anything goes into a complaint. A quick-exit button (or the Esc key) clears the page instantly.
 Sahosh never reports, replies or files anything on her behalf — she decides
 everything.
 
@@ -61,7 +64,8 @@ We do not train a model. A small stateless backend calls a hosted model
 (Claude, `claude-haiku-5-5` by default) and the model only:
 
 - picks the type of abuse from a fixed list, flags crisis, and writes a one-line summary (`POST /api/classify`)
-- labels pasted comments into fixed categories, which the browser counts (`POST /api/comments`)
+- reads one cropped screenshot and returns each account name and comment (`POST /api/screenshot`)
+- labels comments into fixed categories, which the browser counts and ranks (`POST /api/comments`)
 
 All guidance, legal references, steps, helplines and the complaint letter are
 **fixed content** in `index.html`, reviewed by our team. The model never writes them.
@@ -79,6 +83,7 @@ prototype/          the original application-stage prototype, kept for reference
 api/_lib.js         shared helpers: model call, rate limit, crisis check
 api/classify.js     POST /api/classify
 api/comments.js     POST /api/comments
+api/screenshot.js   POST /api/screenshot
 server.js           local development server
 test/api.test.js    backend tests (fake model, no key needed)
 .env.example        settings template

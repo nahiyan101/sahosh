@@ -16,7 +16,8 @@ try {
 
 const routes = {
   '/api/classify': require('./api/classify'),
-  '/api/comments': require('./api/comments')
+  '/api/comments': require('./api/comments'),
+  '/api/screenshot': require('./api/screenshot')
 };
 
 const PORT = Number(process.env.PORT || 3000);
